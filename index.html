@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet-search.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="js/leaflet-search.js"></script>
+        <script src="data/ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2.js"></script>
+        <script src="data/ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3.js"></script>
+        <script src="data/ASFALTO_HORMIGON_ao_2017_427_cuadras_4.js"></script>
+        <script src="data/ASFALTO_HORMIGON_ao_2016_102_cuadras_5.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-32.9618006925,-68.90004378628824],[-32.8987254075,-68.80847331371176]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // add class to format popup if it contains media
+		function addClassToPopupIfMedia(content, popup) {
+			var tempDiv = document.createElement('div');
+			tempDiv.innerHTML = content;
+			if (tempDiv.querySelector('td img')) {
+				popup._contentNode.classList.add('media');
+					// Delay to force the redraw
+					setTimeout(function() {
+						popup.update();
+					}, 10);
+			} else {
+				popup._contentNode.classList.remove('media');
+			}
+		}
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_GoogleSatellite_0');
+        map.getPane('pane_GoogleSatellite_0').style.zIndex = 400;
+        var layer_GoogleSatellite_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            pane: 'pane_GoogleSatellite_0',
+            opacity: 1.0,
+            attribution: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 20
+        });
+        layer_GoogleSatellite_0;
+        map.addLayer(layer_GoogleSatellite_0);
+        map.createPane('pane_OSMStandard_1');
+        map.getPane('pane_OSMStandard_1').style.zIndex = 401;
+        var layer_OSMStandard_1 = L.tileLayer('http://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_OSMStandard_1',
+            opacity: 1.0,
+            attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 19
+        });
+        layer_OSMStandard_1;
+        map.addLayer(layer_OSMStandard_1);
+        function pop_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>Name</strong><br />' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Fecha</th>\
+                        <td class="visible-with-data" id="Fecha">' + (feature.properties['Fecha'] !== null ? autolinker.link(String(feature.properties['Fecha']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Tramo" colspan="2"><strong>Tramo</strong><br />' + (feature.properties['Tramo'] !== null ? autolinker.link(String(feature.properties['Tramo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Barrio</th>\
+                        <td class="visible-with-data" id="Barrio">' + (feature.properties['Barrio'] !== null ? autolinker.link(String(feature.properties['Barrio']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2_0() {
+            return {
+                pane: 'pane_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2',
+                opacity: 1,
+                color: 'rgba(193,20,236,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 3.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2');
+        map.getPane('pane_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2').style.zIndex = 402;
+        map.getPane('pane_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2').style['mix-blend-mode'] = 'normal';
+        var layer_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2 = new L.geoJson(json_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2',
+            layerName: 'layer_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2',
+            pane: 'pane_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2',
+            onEachFeature: pop_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2,
+            style: style_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2_0,
+        });
+        bounds_group.addLayer(layer_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2);
+        map.addLayer(layer_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2);
+        function pop_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Name</th>\
+                        <td class="visible-with-data" id="Name">' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Fecha</th>\
+                        <td class="visible-with-data" id="Fecha">' + (feature.properties['Fecha'] !== null ? autolinker.link(String(feature.properties['Fecha']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Tramo</th>\
+                        <td class="visible-with-data" id="Tramo">' + (feature.properties['Tramo'] !== null ? autolinker.link(String(feature.properties['Tramo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Barrio</th>\
+                        <td class="visible-with-data" id="Barrio">' + (feature.properties['Barrio'] !== null ? autolinker.link(String(feature.properties['Barrio']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3_0() {
+            return {
+                pane: 'pane_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3',
+                opacity: 1,
+                color: 'rgba(26,19,237,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 3.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3');
+        map.getPane('pane_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3').style.zIndex = 403;
+        map.getPane('pane_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3').style['mix-blend-mode'] = 'normal';
+        var layer_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3 = new L.geoJson(json_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3',
+            layerName: 'layer_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3',
+            pane: 'pane_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3',
+            onEachFeature: pop_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3,
+            style: style_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3_0,
+        });
+        bounds_group.addLayer(layer_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3);
+        map.addLayer(layer_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3);
+        function pop_ASFALTO_HORMIGON_ao_2017_427_cuadras_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Name</th>\
+                        <td class="visible-with-data" id="Name">' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Fecha</th>\
+                        <td class="visible-with-data" id="Fecha">' + (feature.properties['Fecha'] !== null ? autolinker.link(String(feature.properties['Fecha']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Tramo</th>\
+                        <td class="visible-with-data" id="Tramo">' + (feature.properties['Tramo'] !== null ? autolinker.link(String(feature.properties['Tramo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Barrio</th>\
+                        <td class="visible-with-data" id="Barrio">' + (feature.properties['Barrio'] !== null ? autolinker.link(String(feature.properties['Barrio']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ASFALTO_HORMIGON_ao_2017_427_cuadras_4_0() {
+            return {
+                pane: 'pane_ASFALTO_HORMIGON_ao_2017_427_cuadras_4',
+                opacity: 1,
+                color: 'rgba(20,157,13,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 3.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_ASFALTO_HORMIGON_ao_2017_427_cuadras_4');
+        map.getPane('pane_ASFALTO_HORMIGON_ao_2017_427_cuadras_4').style.zIndex = 404;
+        map.getPane('pane_ASFALTO_HORMIGON_ao_2017_427_cuadras_4').style['mix-blend-mode'] = 'normal';
+        var layer_ASFALTO_HORMIGON_ao_2017_427_cuadras_4 = new L.geoJson(json_ASFALTO_HORMIGON_ao_2017_427_cuadras_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ASFALTO_HORMIGON_ao_2017_427_cuadras_4',
+            layerName: 'layer_ASFALTO_HORMIGON_ao_2017_427_cuadras_4',
+            pane: 'pane_ASFALTO_HORMIGON_ao_2017_427_cuadras_4',
+            onEachFeature: pop_ASFALTO_HORMIGON_ao_2017_427_cuadras_4,
+            style: style_ASFALTO_HORMIGON_ao_2017_427_cuadras_4_0,
+        });
+        bounds_group.addLayer(layer_ASFALTO_HORMIGON_ao_2017_427_cuadras_4);
+        map.addLayer(layer_ASFALTO_HORMIGON_ao_2017_427_cuadras_4);
+        function pop_ASFALTO_HORMIGON_ao_2016_102_cuadras_5(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Name</th>\
+                        <td class="visible-with-data" id="Name">' + (feature.properties['Name'] !== null ? autolinker.link(String(feature.properties['Name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Fecha</th>\
+                        <td class="visible-with-data" id="Fecha">' + (feature.properties['Fecha'] !== null ? autolinker.link(String(feature.properties['Fecha']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Tramo</th>\
+                        <td class="visible-with-data" id="Tramo">' + (feature.properties['Tramo'] !== null ? autolinker.link(String(feature.properties['Tramo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Barrio</th>\
+                        <td class="visible-with-data" id="Barrio">' + (feature.properties['Barrio'] !== null ? autolinker.link(String(feature.properties['Barrio']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_ASFALTO_HORMIGON_ao_2016_102_cuadras_5_0() {
+            return {
+                pane: 'pane_ASFALTO_HORMIGON_ao_2016_102_cuadras_5',
+                opacity: 1,
+                color: 'rgba(183,72,75,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 3.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_ASFALTO_HORMIGON_ao_2016_102_cuadras_5');
+        map.getPane('pane_ASFALTO_HORMIGON_ao_2016_102_cuadras_5').style.zIndex = 405;
+        map.getPane('pane_ASFALTO_HORMIGON_ao_2016_102_cuadras_5').style['mix-blend-mode'] = 'normal';
+        var layer_ASFALTO_HORMIGON_ao_2016_102_cuadras_5 = new L.geoJson(json_ASFALTO_HORMIGON_ao_2016_102_cuadras_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ASFALTO_HORMIGON_ao_2016_102_cuadras_5',
+            layerName: 'layer_ASFALTO_HORMIGON_ao_2016_102_cuadras_5',
+            pane: 'pane_ASFALTO_HORMIGON_ao_2016_102_cuadras_5',
+            onEachFeature: pop_ASFALTO_HORMIGON_ao_2016_102_cuadras_5,
+            style: style_ASFALTO_HORMIGON_ao_2016_102_cuadras_5_0,
+        });
+        bounds_group.addLayer(layer_ASFALTO_HORMIGON_ao_2016_102_cuadras_5);
+        map.addLayer(layer_ASFALTO_HORMIGON_ao_2016_102_cuadras_5);
+        var overlaysTree = [
+        {label: '<b>PERIODO DE OBRAS DE PAVIMENTO 2016-2019</b>',  selectAllCheckbox: true, children: [
+            {label: '<img src="legend/ASFALTO_HORMIGON_ao_2016_102_cuadras_5.png" /> ASFALTO_HORMIGON_año_2016_102_cuadras', layer: layer_ASFALTO_HORMIGON_ao_2016_102_cuadras_5},
+            {label: '<img src="legend/ASFALTO_HORMIGON_ao_2017_427_cuadras_4.png" /> ASFALTO_HORMIGON_año_2017_427_cuadras', layer: layer_ASFALTO_HORMIGON_ao_2017_427_cuadras_4},
+            {label: '<img src="legend/ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3.png" /> ASFALTO_HORMIGON_año_2018_427_cuadras_374630m2', layer: layer_ASFALTO_HORMIGON_ao_2018_427_cuadras_374630m2_3},
+            {label: '<img src="legend/ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2.png" /> ASFALTO_HORMIGON_año_2019_132_cuadras_101.622m2', layer: layer_ASFALTO_HORMIGON_ao_2019_132_cuadras_101622m2_2},]},
+            {label: "OSM Standard", layer: layer_OSMStandard_1},
+            {label: "Google Satellite", layer: layer_GoogleSatellite_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        map.addControl(new L.Control.Search({
+            layer: layer_ASFALTO_HORMIGON_ao_2016_102_cuadras_5,
+            initial: false,
+            hideMarkerOnCollapse: true,
+            propertyName: 'Name'}));
+        if (typeof url === 'undefined') {
+            document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars';
+        } else {
+            document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
+        }
+        </script>
+    </body>
+</html>
